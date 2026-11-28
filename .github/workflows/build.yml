@@ -1,0 +1,31 @@
+name: Build Plugins
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin: [StutterFX, EchoFX]
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: ${{ matrix.plugin }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Upload VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.plugin }}-VST3-Windows
+          path: ${{ matrix.plugin }}/build/${{ matrix.plugin }}_artefacts/Release/VST3/${{ matrix.plugin }}.vst3
